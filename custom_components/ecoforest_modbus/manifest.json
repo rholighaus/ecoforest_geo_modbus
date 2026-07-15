@@ -1,0 +1,10 @@
+{
+  "domain": "ecoforest_modbus",
+  "name": "Ecoforest EcoGeo (Modbus)",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/bytestorm/ecoforest_ecogeo",
+  "iot_class": "local_polling",
+  "requirements": ["pymodbus>=3.6.0"],
+  "version": "0.1.0"
+}

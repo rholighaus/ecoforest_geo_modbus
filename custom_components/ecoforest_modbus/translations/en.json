@@ -1,0 +1,66 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to your Ecoforest EcoGeo heat pump",
+        "description": "Enter the address of your Modbus TCP / RTU-over-TCP gateway (e.g. an Elfin EW11, USR-W610, or Waveshare RS485-to-Ethernet adapter wired to the heat pump's RS485 BMS bus).",
+        "data": {
+          "host": "Gateway host or IP address",
+          "port": "Gateway port",
+          "connection_type": "Connection type",
+          "unit_id": "Modbus unit / slave ID",
+          "address_offset": "Register address offset (advanced, leave at 0 unless setup fails)",
+          "alias": "Alias (used as the entity ID prefix, e.g. 'ebfhbb')"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not read from the heat pump over Modbus. Check the gateway address/port, connection type (TCP vs RTU-over-TCP), unit ID, and wiring.",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This device is already configured"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "t_heating": { "name": "Heating temperature" },
+      "t_cooling": { "name": "Cooling temperature" },
+      "t_dhw": { "name": "DHW temperature" },
+      "t_dg1_h": { "name": "DG1 heating temperature" },
+      "t_dg1_c": { "name": "DG1 cooling temperature" },
+      "t_sg2": { "name": "SG2 temperature" },
+      "t_sg3": { "name": "SG3 temperature" },
+      "t_sg4": { "name": "SG4 temperature" },
+      "t_outdoor": { "name": "Outdoor temperature" },
+      "power_heating": { "name": "Heating power" },
+      "power_cooling": { "name": "Cooling power" },
+      "power_electric": { "name": "Electric power" },
+      "power_output": { "name": "Output power" },
+      "t_brine_in": { "name": "Brine inlet temperature" },
+      "t_brine_out": { "name": "Brine outlet temperature" },
+      "p_brine": { "name": "Brine pressure" },
+      "p_output": { "name": "Output pressure" },
+      "cop": { "name": "COP" },
+      "pf": { "name": "PF" },
+      "alarm": { "name": "Alarm" }
+    },
+    "switch": {
+      "switch_heating": { "name": "Heating" },
+      "switch_cooling": { "name": "Cooling" },
+      "switch_dhw": { "name": "DHW" },
+      "switch_dg1_output": { "name": "DG1 output" },
+      "switch_sg2_output": { "name": "SG2 output" },
+      "switch_pool_output": { "name": "Pool output" },
+      "switch_pool_device_output": { "name": "Pool device output" }
+    },
+    "number": {
+      "number_dhw_setpoint": { "name": "DHW setpoint" },
+      "number_dhw_dt_start": { "name": "DHW ΔT start" },
+      "number_dhw_htr_set": { "name": "DHW HTR set" }
+    },
+    "button": {
+      "button_reset_alarms": { "name": "Reset alarms" }
+    }
+  }
+}
