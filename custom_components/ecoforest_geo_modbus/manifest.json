@@ -1,5 +1,5 @@
 {
-  "domain": "ecoforest_modbus",
+  "domain": "ecoforest_geo_modbus",
   "name": "Ecoforest EcoGeo (Modbus)",
   "codeowners": [],
   "config_flow": true,

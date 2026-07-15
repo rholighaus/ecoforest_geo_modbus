@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-DOMAIN = "ecoforest_modbus"
+DOMAIN = "ecoforest_geo_modbus"
 MANUFACTURER = "Ecoforest"
 
 POLLING_INTERVAL = timedelta(seconds=30)

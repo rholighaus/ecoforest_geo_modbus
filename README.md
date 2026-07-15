@@ -23,7 +23,7 @@ this integration talks to it directly — no WiFi, no HTTP, no CGI.
 
 ## Installation
 
-1. Copy the `custom_components/ecoforest_modbus` folder into your Home
+1. Copy the `custom_components/ecoforest_geo_modbus` folder into your Home
    Assistant `config/custom_components/` directory (or add this as a HACS
    custom repository, category "Integration").
 2. Restart Home Assistant.

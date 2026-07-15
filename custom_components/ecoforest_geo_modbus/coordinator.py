@@ -21,7 +21,7 @@ class EcoforestModbusCoordinator(DataUpdateCoordinator[EcoGeoDevice]):
         super().__init__(
             hass,
             _LOGGER,
-            name="ecoforest_modbus",
+            name="ecoforest_geo_modbus",
             update_interval=POLLING_INTERVAL,
         )
         self.api = api
