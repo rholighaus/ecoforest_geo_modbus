@@ -43,7 +43,8 @@
       "p_output": { "name": "Output pressure" },
       "cop": { "name": "COP" },
       "pf": { "name": "PF" },
-      "alarm": { "name": "Alarm" }
+      "alarm": { "name": "Alarm" },
+      "alarm_message": { "name": "Alarm message" }
     },
     "switch": {
       "switch_heating": { "name": "Heating" },

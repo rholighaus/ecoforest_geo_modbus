@@ -136,6 +136,64 @@ def _get_alarm(data: dict[str, Any], raw_data: dict[int, dict[int, Any]]) -> int
     return 0
 
 
+# Human-readable text for each alarm coil, keyed the same way as the
+# alarm_registers list in _get_alarm() above.
+ALARM_DESCRIPTIONS: dict[int, str] = {
+    1: "Clock board fault or not connected",
+    2: "Extended memory fault",
+    3: "Low outdoor temperature & low ground temperature",
+    7: "AI3 probe failure: compressor discharge pressure",
+    8: "AI4 probe failure: brine outlet temperature",
+    9: "AI5 probe failure: brine return temperature",
+    10: "AI6 probe failure: brine circuit pressure",
+    11: "AI7 probe failure: heating outlet temperature",
+    12: "AI8 probe failure: heating inlet temperature",
+    13: "AI9 probe failure: heating circuit pressure",
+    14: "AI10 probe failure: tank temperature 1 (DHW)",
+    15: "AI11 probe failure: outdoor temperature probe",
+    16: "AI12 probe fault",
+    17: "Low brine inlet temperature",
+    18: "High discharge pressure",
+    19: "High discharge temperature",
+    20: "Inverter temperature",
+    21: "Low brine outlet temperature",
+    24: "Ecogeo internal probes fault",
+    25: "Low pressure brine circuit",
+    26: "Low pressure heating circuit",
+    33: "Evaporation temperature",
+    34: "Low suction pressure",
+    36: "AI2 probe failure: compressor suction pressure",
+    37: "AI1 probe failure: compressor suction temperature",
+    38: "Low superheat (lowSH)",
+    39: "Low evaporation temperature (LOP)",
+    40: "High evaporation temperature (MOP)",
+    41: "Low suction temperature",
+    212: "Inverter comms fault",
+    213: "High brine temperature",
+    214: "pCOe AI13 probe disconnected or broken",
+    215: "pCOe AI14 probe disconnected or broken",
+    216: "pCOe AI15 probe disconnected or broken",
+    217: "pCOe AI16 probe disconnected or broken",
+    218: "pCOe offline",
+    219: "th-T 1 error (thermostat for DG1)",
+    220: "th-T 1 offline (thermostat for DG1)",
+    221: "th-T 2 error (thermostat for SG2)",
+    222: "th-T 2 offline (thermostat for SG2)",
+    223: "th-T 3 error (thermostat for SG3)",
+    224: "th-T 3 offline (thermostat for SG3)",
+    225: "th-T 4 error (thermostat for SG4)",
+    226: "th-T 4 offline (thermostat for SG4)",
+}
+
+
+def _get_alarm_message(data: dict[str, Any], raw_data: dict[int, dict[int, Any]]) -> str:
+    """Return a human-readable description of the first active alarm, or 'No alarm'."""
+    address = _get_alarm(data, raw_data)
+    if not address:
+        return "No alarm"
+    return ALARM_DESCRIPTIONS.get(address, f"Unknown alarm (coil {address})")
+
+
 MAPPING: dict[str, dict[str, Any]] = {
     "t_heating": {"data_type": DataTypes.Register, "type": "float", "address": 200, "entity_type": "temperature"},
     "t_cooling": {"data_type": DataTypes.Register, "type": "float", "address": 201, "entity_type": "temperature"},
@@ -204,6 +262,12 @@ MAPPING: dict[str, dict[str, Any]] = {
         "type": "custom",
         "entity_type": "enum",
         "value_fn": lambda data, raw_data: _get_alarm(data, raw_data),
+    },
+    "alarm_message": {
+        "data_type": DataTypes.Coil,
+        "type": "custom",
+        "entity_type": "text",
+        "value_fn": lambda data, raw_data: _get_alarm_message(data, raw_data),
     },
 }
 

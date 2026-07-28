@@ -3,8 +3,8 @@
   "name": "Ecoforest EcoGeo (Modbus)",
   "codeowners": [],
   "config_flow": true,
-  "documentation": "https://github.com/bytestorm/ecoforest_ecogeo",
+  "documentation": "https://github.com/rholighaus/ecoforest_geo_modbus",
   "iot_class": "local_polling",
   "requirements": ["pymodbus>=3.6.0"],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

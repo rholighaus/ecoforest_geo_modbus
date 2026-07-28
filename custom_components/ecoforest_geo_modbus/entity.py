@@ -22,6 +22,7 @@ SENSOR_TYPES = {
     "power": {"class": SensorDeviceClass.POWER, "unit": UnitOfPower.WATT},
     "measurement": {"state_class": SensorStateClass.MEASUREMENT},
     "enum": {"class": SensorDeviceClass.ENUM},
+    "text": {},
 }
 
 
