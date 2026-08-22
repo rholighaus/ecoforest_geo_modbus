@@ -23,6 +23,7 @@ SENSOR_TYPES = {
     "measurement": {"state_class": SensorStateClass.MEASUREMENT},
     "enum": {"class": SensorDeviceClass.ENUM},
     "text": {},
+    "binary": {},
 }
 
 

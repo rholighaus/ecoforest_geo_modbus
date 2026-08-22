@@ -66,6 +66,10 @@ REQUESTS = {
         {"address": 1, "length": 41},
         {"address": 57, "length": 27},
         {"address": 105, "length": 3},
+        # Active Demand status coils (206-211) — not documented in Ecoforest's
+        # own Modbus/BMS manual, only present in Registers.csv, so treat as
+        # unverified until confirmed against real behaviour.
+        {"address": 206, "length": 6},
         {"address": 212, "length": 15},
     ],
     DataTypes.Register: [
@@ -74,6 +78,15 @@ REQUESTS = {
         {"address": 194, "length": 8},
         {"address": 5066, "length": 18},
         {"address": 5185, "length": 1},
+        # BUS demand indicators (read-only here; the write side of these,
+        # register 5221 "Working program by BUS" and coil 53 "on/off control
+        # by BUS", are deliberately not wired up — enabling those hands full
+        # control to the BMS port and the heat pump stops responding to its
+        # normal external thermostat inputs).
+        {"address": 5222, "length": 6},
+        # Active Demand Zone 1-4 — same "not in Ecoforest's own Modbus docs"
+        # caveat as the coils above.
+        {"address": 5271, "length": 4},
         {"address": MODEL_ADDRESS, "length": MODEL_LENGTH},
     ],
 }
@@ -269,6 +282,32 @@ MAPPING: dict[str, dict[str, Any]] = {
         "entity_type": "text",
         "value_fn": lambda data, raw_data: _get_alarm_message(data, raw_data),
     },
+    # Read-only. These mirror the heat pump's internal demand state per zone
+    # when operating normally; they don't require (and don't enable) BUS
+    # control mode. See the note on REQUESTS above re: what's deliberately
+    # left out.
+    "bus_dhw_demand": {"data_type": DataTypes.Register, "type": "int", "address": 5222, "entity_type": "measurement"},
+    "bus_pool_demand": {"data_type": DataTypes.Register, "type": "int", "address": 5223, "entity_type": "measurement"},
+    "bus_dg1_demand": {"data_type": DataTypes.Register, "type": "int", "address": 5224, "entity_type": "measurement"},
+    "bus_sg2_demand": {"data_type": DataTypes.Register, "type": "int", "address": 5225, "entity_type": "measurement"},
+    "bus_sg3_demand": {"data_type": DataTypes.Register, "type": "int", "address": 5226, "entity_type": "measurement"},
+    "bus_sg4_demand": {"data_type": DataTypes.Register, "type": "int", "address": 5227, "entity_type": "measurement"},
+    # Active Demand status — not in Ecoforest's own Modbus/BMS documentation,
+    # only in Registers.csv. Unlike the BUS demand block above, these read as
+    # general "is this currently demanded" status rather than a BUS-mode
+    # command channel, so they're expected to reflect real state regardless
+    # of control source. Unverified against hardware — monitor and prune
+    # whichever set (this one or bus_*_demand above) turns out to be inert.
+    "active_demand_heating": {"data_type": DataTypes.Coil, "type": "boolean", "address": 206, "entity_type": "binary"},
+    "active_demand_cooling": {"data_type": DataTypes.Coil, "type": "boolean", "address": 207, "entity_type": "binary"},
+    "active_demand_dhw": {"data_type": DataTypes.Coil, "type": "boolean", "address": 208, "entity_type": "binary"},
+    "active_demand_pool": {"data_type": DataTypes.Coil, "type": "boolean", "address": 209, "entity_type": "binary"},
+    "active_demand_htr": {"data_type": DataTypes.Coil, "type": "boolean", "address": 210, "entity_type": "binary"},
+    "active_demand_dhw_recirculation": {"data_type": DataTypes.Coil, "type": "boolean", "address": 211, "entity_type": "binary"},
+    "active_demand_zone_1": {"data_type": DataTypes.Register, "type": "int", "address": 5271, "entity_type": "measurement"},
+    "active_demand_zone_2": {"data_type": DataTypes.Register, "type": "int", "address": 5272, "entity_type": "measurement"},
+    "active_demand_zone_3": {"data_type": DataTypes.Register, "type": "int", "address": 5273, "entity_type": "measurement"},
+    "active_demand_zone_4": {"data_type": DataTypes.Register, "type": "int", "address": 5274, "entity_type": "measurement"},
 }
 
 

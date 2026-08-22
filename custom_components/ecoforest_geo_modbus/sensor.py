@@ -29,7 +29,7 @@ async def async_setup_entry(
     entities = [
         EcoforestSensor(coordinator, key, definition, device_alias)
         for key, definition in MAPPING.items()
-        if definition["entity_type"] in SENSOR_TYPES
+        if definition["entity_type"] in SENSOR_TYPES and not definition.get("is_number")
     ]
 
     async_add_entities(entities)
