@@ -78,6 +78,9 @@
     },
     "button": {
       "button_reset_alarms": { "name": "Reset alarms" }
+    },
+    "select": {
+      "program_mode": { "name": "Program mode" }
     }
   }
 }

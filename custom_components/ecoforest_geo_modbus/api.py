@@ -75,6 +75,7 @@ REQUESTS = {
     DataTypes.Register: [
         {"address": 1, "length": 31},
         {"address": 59, "length": 1},
+        {"address": 5024, "length": 1},  # Heatpump Program Mode (Winter/Summer/Auto/Mixed/Remote)
         {"address": 194, "length": 8},
         {"address": 5066, "length": 18},
         {"address": 5185, "length": 1},
@@ -207,6 +208,18 @@ def _get_alarm_message(data: dict[str, Any], raw_data: dict[int, dict[int, Any]]
     return ALARM_DESCRIPTIONS.get(address, f"Unknown alarm (coil {address})")
 
 
+# Register 5024, "Heatpump Program Mode". 0/1/2 are documented by Ecoforest;
+# 3 and 4 are only named ("Mixed"/"Remote") with no further explanation, so
+# their labels say so rather than implying confirmed behaviour.
+MODE_OPTIONS: dict[int, str] = {
+    0: "Winter",
+    1: "Summer",
+    2: "Auto",
+    3: "Mixed (3, unverified)",
+    4: "Remote (4, unverified)",
+}
+
+
 MAPPING: dict[str, dict[str, Any]] = {
     "t_heating": {"data_type": DataTypes.Register, "type": "float", "address": 200, "entity_type": "temperature"},
     "t_cooling": {"data_type": DataTypes.Register, "type": "float", "address": 201, "entity_type": "temperature"},
@@ -308,6 +321,13 @@ MAPPING: dict[str, dict[str, Any]] = {
     "active_demand_zone_2": {"data_type": DataTypes.Register, "type": "int", "address": 5272, "entity_type": "measurement"},
     "active_demand_zone_3": {"data_type": DataTypes.Register, "type": "int", "address": 5273, "entity_type": "measurement"},
     "active_demand_zone_4": {"data_type": DataTypes.Register, "type": "int", "address": 5274, "entity_type": "measurement"},
+    "program_mode": {
+        "data_type": DataTypes.Register,
+        "type": "int",
+        "address": 5024,
+        "entity_type": "select",
+        "options": MODE_OPTIONS,
+    },
 }
 
 
@@ -466,4 +486,18 @@ class EcoGeoModbusApi:
         definition = MAPPING[name]
         raw_value = _to_raw(value * 10)
         await self._write_register(definition["address"], raw_value)
+        return await self.get()
+
+    async def set_raw_value(self, name: str, value: int) -> EcoGeoDevice:
+        """Write an unscaled integer to a register (e.g. an enum/mode register).
+
+        Unlike set_numeric_value(), this does not apply the x10 scaling used
+        by the "float"-typed temperature/pressure registers — for plain
+        integer registers like program_mode (0-4) the raw value is the value.
+        """
+        if name not in MAPPING:
+            raise EcoforestModbusError(f"Unknown register entity: {name}")
+
+        definition = MAPPING[name]
+        await self._write_register(definition["address"], _to_raw(value))
         return await self.get()

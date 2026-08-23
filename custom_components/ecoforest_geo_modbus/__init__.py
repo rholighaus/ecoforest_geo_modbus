@@ -24,7 +24,7 @@ from .const import (
 )
 from .coordinator import EcoforestModbusCoordinator
 
-PLATFORMS = [Platform.SENSOR, Platform.SWITCH, Platform.NUMBER, Platform.BUTTON]
+PLATFORMS = [Platform.SENSOR, Platform.SWITCH, Platform.NUMBER, Platform.BUTTON, Platform.SELECT]
 
 _LOGGER = logging.getLogger(__name__)
 
