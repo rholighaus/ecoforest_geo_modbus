@@ -122,6 +122,15 @@ One deliberate fix versus the upstream repo: the `number` entities now use
 the actual per-entity min/max/step from the register map (e.g. DHW setpoint
 0–65°C) instead of a hardcoded 0–1000 range that ignored those values.
 
+Added in this repo (v0.6.0): read-only heating-curve sensors for DG1/SG2
+(registers 34–37) and the DG1/SG2 curve offset selector (5140/5141, raw
+0–4 = −4/−2/0/+2/+4 K, plus a derived offset in K). These registers are **not**
+in Ecoforest's official Modbus guide; they come from `Registers.csv` and
+community lists, so check them against the heat pump panel before relying on
+them. `t_dg1_h` (register 3) is the heat pump flow temperature and `t_heating`
+(register 200) the heating buffer tank temperature; only their display names
+changed, keys and entity IDs are unchanged.
+
 ## Expanding to more registers
 
 `Registers.csv` from the bytestorm repo documents roughly 300 BMS

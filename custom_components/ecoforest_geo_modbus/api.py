@@ -74,8 +74,15 @@ REQUESTS = {
     ],
     DataTypes.Register: [
         {"address": 1, "length": 31},
+        # Heating curve points 34-37 (DG1 / SG2). NOT in Ecoforest's official
+        # Modbus guide: they come only from Registers.csv (and bp-ouhaha's ESPHome
+        # list for 34-36, "undocumented, range guessed"). Read-only, verify on the panel.
+        {"address": 34, "length": 4},
         {"address": 59, "length": 1},
         {"address": 5024, "length": 1},  # Heatpump Program Mode (Winter/Summer/Auto/Mixed/Remote)
+        # Heating group curve offset "+/-" selector for DG1 (5140) and SG2 (5141).
+        # Same caveat: unofficial, read-only until confirmed on the panel.
+        {"address": 5140, "length": 2},
         {"address": 194, "length": 8},
         {"address": 5066, "length": 18},
         {"address": 5185, "length": 1},
@@ -328,7 +335,38 @@ MAPPING: dict[str, dict[str, Any]] = {
         "entity_type": "select",
         "options": MODE_OPTIONS,
     },
+    # ---- Heating curve (read-only; unofficial registers, see REQUESTS) ----
+    # Labels follow Registers.csv. Another community mapping reads 34-36 as
+    # room T / design outdoor T / flow T at that outdoor T, so compare with the
+    # panel before relying on the names.
+    "dg1_curve_supply_bottom": {"data_type": DataTypes.Register, "type": "float", "address": 34, "entity_type": "temperature"},
+    "dg1_curve_outdoor_bottom": {"data_type": DataTypes.Register, "type": "float", "address": 35, "entity_type": "temperature"},
+    "dg1_curve_supply_top": {"data_type": DataTypes.Register, "type": "float", "address": 36, "entity_type": "temperature"},
+    "sg2_curve_supply_top": {"data_type": DataTypes.Register, "type": "float", "address": 37, "entity_type": "temperature"},
+    # Curve offset selector, raw 0..4 = -4, -2, 0, +2, +4 K (inferred; the CSV
+    # lists "0" twice, so the mapping is unconfirmed until checked on the panel).
+    "dg1_curve_offset_raw": {"data_type": DataTypes.Register, "type": "int", "address": 5140, "entity_type": "measurement"},
+    "sg2_curve_offset_raw": {"data_type": DataTypes.Register, "type": "int", "address": 5141, "entity_type": "measurement"},
+    # Derived offsets in K. Keys end in _c so that "dg1_curve_offset" stays free
+    # for the writable select planned for a later step.
+    "dg1_curve_offset_c": {
+        "data_type": DataTypes.Register,
+        "type": "custom",
+        "entity_type": "temperature",
+        "value_fn": lambda data, raw: _curve_offset(data["dg1_curve_offset_raw"]),
+    },
+    "sg2_curve_offset_c": {
+        "data_type": DataTypes.Register,
+        "type": "custom",
+        "entity_type": "temperature",
+        "value_fn": lambda data, raw: _curve_offset(data["sg2_curve_offset_raw"]),
+    },
 }
+
+
+def _curve_offset(raw_value: int) -> int | None:
+    """Raw offset selector (0..4) -> offset in K (-4, -2, 0, +2, +4); None if out of range."""
+    return raw_value * 2 - 4 if 0 <= raw_value <= 4 else None
 
 
 def _to_signed(value: int) -> int:

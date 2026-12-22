@@ -24,10 +24,10 @@
   },
   "entity": {
     "sensor": {
-      "t_heating": { "name": "Heating temperature" },
+      "t_heating": { "name": "Heating buffer tank temperature" },
       "t_cooling": { "name": "Cooling temperature" },
       "t_dhw": { "name": "DHW temperature" },
-      "t_dg1_h": { "name": "DG1 heating temperature" },
+      "t_dg1_h": { "name": "Heat pump flow temperature" },
       "t_dg1_c": { "name": "DG1 cooling temperature" },
       "t_sg2": { "name": "SG2 temperature" },
       "t_sg3": { "name": "SG3 temperature" },
@@ -60,7 +60,15 @@
       "active_demand_zone_1": { "name": "Active demand zone 1" },
       "active_demand_zone_2": { "name": "Active demand zone 2" },
       "active_demand_zone_3": { "name": "Active demand zone 3" },
-      "active_demand_zone_4": { "name": "Active demand zone 4" }
+      "active_demand_zone_4": { "name": "Active demand zone 4" },
+      "dg1_curve_supply_bottom": { "name": "DG1 curve supply bottom (unverified)" },
+      "dg1_curve_outdoor_bottom": { "name": "DG1 curve outdoor bottom (unverified)" },
+      "dg1_curve_supply_top": { "name": "DG1 curve supply top (unverified)" },
+      "sg2_curve_supply_top": { "name": "SG2 curve supply top (unverified)" },
+      "dg1_curve_offset_raw": { "name": "DG1 curve offset (raw)" },
+      "sg2_curve_offset_raw": { "name": "SG2 curve offset (raw)" },
+      "dg1_curve_offset_c": { "name": "DG1 curve offset" },
+      "sg2_curve_offset_c": { "name": "SG2 curve offset" }
     },
     "switch": {
       "switch_heating": { "name": "Heating" },
