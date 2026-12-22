@@ -36,6 +36,8 @@ async def async_setup_entry(
 class EcoforestNumberEntity(EcoforestEntity, NumberEntity):
     """Representation of an Ecoforest EcoGeo settable register."""
 
+    _platform_domain = "number"
+
     entity_description: NumberEntityDescription
 
     @property

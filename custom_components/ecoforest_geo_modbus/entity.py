@@ -44,6 +44,12 @@ class EcoforestEntity(CoordinatorEntity[EcoforestModbusCoordinator]):
 
     _attr_has_entity_name = True
 
+    # Platform domain used for the entity_id prefix; each platform subclass
+    # overrides it (switch, number, button, select). Home Assistant warns about,
+    # and from 2027.5.0 will reject, an entity_id whose domain does not match
+    # the platform it is created in.
+    _platform_domain: str = "sensor"
+
     def __init__(
         self,
         coordinator: EcoforestModbusCoordinator,
@@ -77,7 +83,7 @@ class EcoforestEntity(CoordinatorEntity[EcoforestModbusCoordinator]):
 
         entity_id_slug = f"{device_id}_{key}".lower()
         self._attr_unique_id = entity_id_slug
-        self.entity_id = f"sensor.{entity_id_slug}"
+        self.entity_id = f"{self._platform_domain}.{entity_id_slug}"
 
         super().__init__(coordinator)
 

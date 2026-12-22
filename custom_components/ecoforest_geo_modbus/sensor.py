@@ -38,6 +38,8 @@ async def async_setup_entry(
 class EcoforestSensor(SensorEntity, EcoforestEntity):
     """Representation of an Ecoforest EcoGeo sensor."""
 
+    _platform_domain = "sensor"
+
     entity_description: EcoforestSensorEntityDescription
 
     @property

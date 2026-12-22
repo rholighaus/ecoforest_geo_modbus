@@ -35,6 +35,8 @@ async def async_setup_entry(
 class EcoforestSwitchEntity(EcoforestEntity, SwitchEntity):
     """Representation of an Ecoforest EcoGeo switch entity."""
 
+    _platform_domain = "switch"
+
     entity_description: SwitchEntityDescription
 
     @property

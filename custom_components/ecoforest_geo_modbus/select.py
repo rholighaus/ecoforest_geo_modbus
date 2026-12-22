@@ -35,6 +35,8 @@ async def async_setup_entry(
 class EcoforestSelectEntity(EcoforestEntity, SelectEntity):
     """Representation of an Ecoforest EcoGeo settable enum register."""
 
+    _platform_domain = "select"
+
     entity_description: SelectEntityDescription
 
     @property

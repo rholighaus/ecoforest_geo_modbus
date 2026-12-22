@@ -35,6 +35,8 @@ async def async_setup_entry(
 class EcoforestButtonEntity(EcoforestEntity, ButtonEntity):
     """Representation of an Ecoforest EcoGeo button entity (a momentary coil write)."""
 
+    _platform_domain = "button"
+
     entity_description: ButtonEntityDescription
 
     async def async_press(self) -> None:
