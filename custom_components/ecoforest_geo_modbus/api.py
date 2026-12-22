@@ -226,6 +226,18 @@ MODE_OPTIONS: dict[int, str] = {
     4: "Remote (4, unverified)",
 }
 
+# Register 5140, "Heating group DG1 heat curve +/-" (user-menu selector). Not in
+# Ecoforest's official Modbus guide; the raw 0..4 -> -4..+4 mapping is inferred
+# from Registers.csv and was confirmed on the HP1 panel (raw tracked the panel
+# setting 2 -> 4 -> 3 -> 2). Only these five raw values can ever be written.
+CURVE_OFFSET_OPTIONS: dict[int, str] = {
+    0: "-4 °C",
+    1: "-2 °C",
+    2: "0 °C",
+    3: "+2 °C",
+    4: "+4 °C",
+}
+
 
 MAPPING: dict[str, dict[str, Any]] = {
     "t_heating": {"data_type": DataTypes.Register, "type": "float", "address": 200, "entity_type": "temperature"},
@@ -347,8 +359,18 @@ MAPPING: dict[str, dict[str, Any]] = {
     # lists "0" twice, so the mapping is unconfirmed until checked on the panel).
     "dg1_curve_offset_raw": {"data_type": DataTypes.Register, "type": "int", "address": 5140, "entity_type": "measurement"},
     "sg2_curve_offset_raw": {"data_type": DataTypes.Register, "type": "int", "address": 5141, "entity_type": "measurement"},
-    # Derived offsets in K. Keys end in _c so that "dg1_curve_offset" stays free
-    # for the writable select planned for a later step.
+    # Writable DG1 curve offset (select). DG1 is the unmixed circuit, so on the
+    # master heat pump its curve sets the compressor flow temperature for all
+    # circuits. On a slave heat pump the master's setting governs, so use this
+    # entity on the master only. SG2's offset (5141) stays read-only.
+    "dg1_curve_offset": {
+        "data_type": DataTypes.Register,
+        "type": "int",
+        "address": 5140,
+        "entity_type": "select",
+        "options": CURVE_OFFSET_OPTIONS,
+    },
+    # Derived offsets in K. Keys end in _c to stay distinct from the select above.
     "dg1_curve_offset_c": {
         "data_type": DataTypes.Register,
         "type": "custom",
@@ -537,5 +559,14 @@ class EcoGeoModbusApi:
             raise EcoforestModbusError(f"Unknown register entity: {name}")
 
         definition = MAPPING[name]
+        # Only select entities are writable here, and only with one of their
+        # declared option values (e.g. 0-4 for the curve offset): nothing else
+        # ever reaches the heat pump.
+        if definition["entity_type"] != "select":
+            raise EcoforestModbusError(f"{name} is not a writable select entity")
+        if value not in definition["options"]:
+            raise EcoforestModbusError(
+                f"{value} is not a valid value for {name} (allowed: {sorted(definition['options'])})"
+            )
         await self._write_register(definition["address"], _to_raw(value))
         return await self.get()

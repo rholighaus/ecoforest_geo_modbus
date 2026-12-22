@@ -67,8 +67,8 @@
       "sg2_curve_supply_top": { "name": "SG2 curve supply top (unverified)" },
       "dg1_curve_offset_raw": { "name": "DG1 curve offset (raw)" },
       "sg2_curve_offset_raw": { "name": "SG2 curve offset (raw)" },
-      "dg1_curve_offset_c": { "name": "DG1 curve offset" },
-      "sg2_curve_offset_c": { "name": "SG2 curve offset" }
+      "dg1_curve_offset_c": { "name": "DG1 curve offset (K)" },
+      "sg2_curve_offset_c": { "name": "SG2 curve offset (K)" }
     },
     "switch": {
       "switch_heating": { "name": "Heating" },
@@ -88,7 +88,8 @@
       "button_reset_alarms": { "name": "Reset alarms" }
     },
     "select": {
-      "program_mode": { "name": "Program mode" }
+      "program_mode": { "name": "Program mode" },
+      "dg1_curve_offset": { "name": "DG1 curve offset" }
     }
   }
 }
